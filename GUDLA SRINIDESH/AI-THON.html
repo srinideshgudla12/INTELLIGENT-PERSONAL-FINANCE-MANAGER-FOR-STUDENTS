@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduFinance - Student Finance Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --success: #4cc9f0;
+            --warning: #f9c74f;
+            --danger: #f94144;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --gradient-start: #4361ee;
+            --gradient-end: #3a0ca3;
+            --card-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            --hover-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fb;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo h1 {
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(to right, #fff, #f8f9fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .logo i {
+            font-size: 30px;
+            color: white;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            padding: 8px 12px;
+            border-radius: 10px;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--accent), #ff5a8c);
+            color: white;
+        }
+        
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        }
+        
+        .dashboard {
+            padding: 40px 0;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--dark);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .dashboard-title::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            border-radius: 2px;
+        }
+        
+        .date-filter {
+            position: relative;
+        }
+        
+        .date-filter::after {
+            content: '\f078';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+            pointer-events: none;
+        }
+        
+        .date-filter select {
+            appearance: none;
+            padding: 12px 45px 12px 20px;
+            border-radius: 50px;
+            border: 1px solid var(--light-gray);
+            background-color: white;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--hover-shadow);
+        }
+        
+        .stat-card {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+        }
+        
+        .stat-card i {
+            font-size: 28px;
+            margin-bottom: 20px;
+            padding: 12px;
+            border-radius: 14px;
+            align-self: flex-start;
+        }
+        
+        .stat-card .icon-budget {
+            background-color: rgba(67, 97, 238, 0.1);
+            color: var(--primary);
+        }
+        
+        .stat-card .icon-spent {
+            background-color: rgba(249, 65, 68, 0.1);
+            color: var(--danger);
+        }
+        
+        .stat-card .icon-saved {
+            background-color: rgba(76, 201, 240, 0.1);
+            color: var(--success);
+        }
+        
+        .stat-card .icon-goal {
+            background-color: rgba(249, 199, 79, 0.1);
+            color: var(--warning);
+        }
+        
+        .stat-card h3 {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-card .amount {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+        
+        .stat-card .change {
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .positive {
+            color: #2ec4b6;
+        }
+        
+        .negative {
+            color: var(--danger);
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+        
+        .chart-container {
+            height: 320px;
+            margin-top: 20px;
+        }
+        
+        .goals-list, .transactions-list, .alerts-list {
+            margin-top: 20px;
+        }
+        
+        .goal-item, .transaction-item, .alert-item {
+            display: flex;
+            align-items: center;
+            padding: 18px;
+            border-radius: 16px;
+            background-color: white;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .goal-item:hover, .transaction-item:hover, .alert-item:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--hover-shadow);
+        }
+        
+        .goal-icon, .transaction-icon, .alert-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 18px;
+            flex-shrink: 0;
+            font-size: 20px;
+        }
+        
+        .goal-icon {
+            background: linear-gradient(45deg, rgba(249, 199, 79, 0.15), rgba(249, 199, 79, 0.25));
+            color: var(--warning);
+        }
+        
+        .transaction-icon {
+            background: linear-gradient(45deg, rgba(67, 97, 238, 0.15), rgba(67, 97, 238, 0.25));
+            color: var(--primary);
+        }
+        
+        .alert-icon {
+            background: linear-gradient(45deg, rgba(249, 65, 68, 0.15), rgba(249, 65, 68, 0.25));
+            color: var(--danger);
+        }
+        
+        .goal-info, .transaction-info, .alert-info {
+            flex-grow: 1;
+        }
+        
+        .goal-title, .transaction-merchant, .alert-title {
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--dark);
+        }
+        
+        .goal-details, .transaction-details, .alert-details {
+            font-size: 14px;
+            color: var(--gray);
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: var(--light-gray);
+            border-radius: 5px;
+            margin: 12px 0;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            border-radius: 5px;
+        }
+        
+        .progress-goal {
+            background: linear-gradient(to right, var(--warning), #ffd166);
+        }
+        
+        .section-title {
+            font-size: 22px;
+            font-weight: 800;
+            margin-bottom: 20px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title i {
+            color: var(--primary);
+        }
+        
+        .add-transaction {
+            background: linear-gradient(to bottom right, white, #f8f9fa);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 40px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--light-gray);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 14px 18px;
+            border: 1px solid var(--light-gray);
+            border-radius: 14px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        footer {
+            background: linear-gradient(to right, var(--dark), #343a40);
+            color: white;
+            padding: 50px 0 20px;
+            margin-top: 80px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-section h3 {
+            font-size: 20px;
+            margin-bottom: 25px;
+            font-weight: 700;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .footer-section h3::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+        
+        .footer-section p {
+            margin-bottom: 15px;
+            color: #adb5bd;
+            line-height: 1.8;
+        }
+        
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            color: #adb5bd;
+            border-top: 1px solid #495057;
+            margin-top: 30px;
+            font-size: 14px;
+        }
+        
+        .currency-symbol {
+            font-size: 20px;
+            vertical-align: top;
+            margin-right: 2px;
+        }
+        
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 18px;
+        }
+        
+        .positive {
+            color: #2ec4b6;
+        }
+        
+        .negative {
+            color: var(--danger);
+        }
+        
+        .view-all {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+        
+        .view-all a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background-color: rgba(46, 196, 182, 0.15);
+            color: #2ec4b6;
+        }
+        
+        .badge-warning {
+            background-color: rgba(249, 199, 79, 0.15);
+            color: var(--warning);
+        }
+        
+        .badge-danger {
+            background-color: rgba(249, 65, 68, 0.15);
+            color: var(--danger);
+        }
+        
+        @media (max-width: 992px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            nav ul {
+                gap: 15px;
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .stats-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Animation keyframes */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animated {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+        
+        .delay-1 { animation-delay: 0.2s; }
+        .delay-2 { animation-delay: 0.4s; }
+        .delay-3 { animation-delay: 0.6s; }
+        .delay-4 { animation-delay: 0.8s; }
+        
+        /* Dark mode toggle */
+        .theme-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+        
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background: linear-gradient(to right, var(--primary), var(--accent));
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+        
+        /* Demo alert notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .notification i {
+            font-size: 24px;
+            color: var(--success);
+        }
+        
+        .notification-content h4 {
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+        
+        .notification-content p {
+            color: var(--gray);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h1>EduFinance</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
+                        <li><a href="#"><i class="fas fa-exchange-alt"></i> Transactions</a></li>
+                        <li><a href="#"><i class="fas fa-chart-pie"></i> Budget</a></li>
+                        <li><a href="#"><i class="fas fa-bullseye"></i> Goals</a></li>
+                        <li><a href="#"><i class="fas fa-chart-line"></i> Analytics</a></li>
+                    </ul>
+                </nav>
+                <div class="user-actions">
+                    <label class="theme-switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                    <button class="btn btn-outline"><i class="fas fa-sign-in-alt"></i> Log In</button>
+                    <button class="btn btn-primary"><i class="fas fa-user-plus"></i> Sign Up</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard">
+        <div class="container">
+            <div class="dashboard-header">
+                <h2 class="dashboard-title">Student Finance Dashboard</h2>
+                <div class="date-filter">
+                    <select class="form-control">
+                        <option>Last 7 Days</option>
+                        <option>Last 30 Days</option>
+                        <option>Last 3 Months</option>
+                        <option>Custom Range</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="stats-cards">
+                <div class="card stat-card animated">
+                    <i class="fas fa-wallet icon-budget"></i>
+                    <h3>MONTHLY BUDGET</h3>
+                    <div class="amount">₹<span class="currency-symbol">₹</span>12,000.00</div>
+                    <div class="change positive"><i class="fas fa-arrow-up"></i> +5% from last month</div>
+                </div>
+                <div class="card stat-card animated delay-1">
+                    <i class="fas fa-credit-card icon-spent"></i>
+                    <h3>TOTAL SPENT</h3>
+                    <div class="amount">₹<span class="currency-symbol">₹</span>7,825.50</div>
+                    <div class="change negative"><i class="fas fa-arrow-up"></i> +12% from last week</div>
+                </div>
+                <div class="card stat-card animated delay-2">
+                    <i class="fas fa-piggy-bank icon-saved"></i>
+                    <h3>MONEY SAVED</h3>
+                    <div class="amount">₹<span class="currency-symbol">₹</span>4,175.50</div>
+                    <div class="change positive"><i class="fas fa-arrow-up"></i> +8% from last week</div>
+                </div>
+                <div class="card stat-card animated delay-3">
+                    <i class="fas fa-bullseye icon-goal"></i>
+                    <h3>GOALS PROGRESS</h3>
+                    <div class="amount">68%</div>
+                    <div class="change positive"><i class="fas fa-check-circle"></i> On track</div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="left-column">
+                    <div class="card">
+                        <h3 class="section-title"><i class="fas fa-chart-pie"></i> Spending Analysis</h3>
+                        <div class="chart-container">
+                            <canvas id="spendingChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="section-title"><i class="fas fa-exchange-alt"></i> Recent Transactions</h3>
+                        <div class="transactions-list">
+                            <div class="transaction-item">
+                                <div class="transaction-icon">
+                                    <i class="fas fa-utensils"></i>
+                                </div>
+                                <div class="transaction-info">
+                                    <div class="transaction-merchant">College Canteen</div>
+                                    <div class="transaction-details">Food & Dining • Today</div>
+                                </div>
+                                <div class="transaction-amount negative">-₹150.75</div>
+                            </div>
+                            <div class="transaction-item">
+                                <div class="transaction-icon">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <div class="transaction-info">
+                                    <div class="transaction-merchant">College Bookstore</div>
+                                    <div class="transaction-details">Education • Yesterday</div>
+                                </div>
+                                <div class="transaction-amount negative">-₹850.30</div>
+                            </div>
+                            <div class="transaction-item">
+                                <div class="transaction-icon">
+                                    <i class="fas fa-bus"></i>
+                                </div>
+                                <div class="transaction-info">
+                                    <div class="transaction-merchant">Bus Pass</div>
+                                    <div class="transaction-details">Transportation • 2 days ago</div>
+                                </div>
+                                <div class="transaction-amount negative">-₹500.00</div>
+                            </div>
+                            <div class="transaction-item">
+                                <div class="transaction-icon">
+                                    <i class="fas fa-money-check"></i>
+                                </div>
+                                <div class="transaction-info">
+                                    <div class="transaction-merchant">Part-time Job</div>
+                                    <div class="transaction-details">Income • 3 days ago</div>
+                                </div>
+                                <div class="transaction-amount positive">+₹5,000.00</div>
+                            </div>
+                        </div>
+                        <div class="view-all">
+                            <a href="#">View All Transactions <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="right-column">
+                    <div class="card">
+                        <h3 class="section-title"><i class="fas fa-bullseye"></i> Financial Goals</h3>
+                        <div class="goals-list">
+                            <div class="goal-item">
+                                <div class="goal-icon">
+                                    <i class="fas fa-laptop"></i>
+                                </div>
+                                <div class="goal-info">
+                                    <div class="goal-title">New Laptop</div>
+                                    <div class="goal-details">₹65,000 • 3 months left</div>
+                                    <div class="progress-bar">
+                                        <div class="progress progress-goal" style="width: 65%"></div>
+                                    </div>
+                                    <div class="goal-details">₹42,250/₹65,000 saved</div>
+                                </div>
+                                <span class="badge badge-success">On Track</span>
+                            </div>
+                            <div class="goal-item">
+                                <div class="goal-icon">
+                                    <i class="fas fa-plane"></i>
+                                </div>
+                                <div class="goal-info">
+                                    <div class="goal-title">Trip to Goa</div>
+                                    <div class="goal-details">₹15,000 • 5 months left</div>
+                                    <div class="progress-bar">
+                                        <div class="progress progress-goal" style="width: 30%"></div>
+                                    </div>
+                                    <div class="goal-details">₹4,500/₹15,000 saved</div>
+                                </div>
+                                <span class="badge badge-warning">Needs Attention</span>
+                            </div>
+                        </div>
+                        <div class="view-all">
+                            <a href="#">View All Goals <i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="section-title"><i class="fas fa-bell"></i> Alerts & Notifications</h3>
+                        <div class="alerts-list">
+                            <div class="alert-item">
+                                <div class="alert-icon">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="alert-info">
+                                    <div class="alert-title">Budget Exceeded</div>
+                                    <div class="alert-details">You've exceeded your dining budget by 15%</div>
+                                </div>
+                                <span class="badge badge-danger">Important</span>
+                            </div>
+                            <div class="alert-item">
+                                <div class="alert-icon">
+                                    <i class="fas fa-info-circle"></i>
+                                </div>
+                                <div class="alert-info">
+                                    <div class="alert-title">Spending Pattern</div>
+                                    <div class="alert-details">Your transportation spending increased by 20% this week</div>
+                                </div>
+                            </div>
+                            <div class="alert-item">
+                                <div class="alert-icon">
+                                    <i class="fas fa-check-circle"></i>
+                                </div>
+                                <div class="alert-info">
+                                    <div class="alert-title">Goal Progress</div>
+                                    <div class="alert-details">You're on track to reach your laptop goal</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="add-transaction">
+                <h3 class="section-title"><i class="fas fa-plus-circle"></i> Add New Transaction</h3>
+                <form id="transaction-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <input type="text" id="description" class="form-control" placeholder="Where did you spend?">
+                        </div>
+                        <div class="form-group">
+                            <label for="amount">Amount (₹)</label>
+                            <input type="number" id="amount" class="form-control" placeholder="0.00">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="category">Category</label>
+                            <select id="category" class="form-control">
+                                <option value="">Select a category</option>
+                                <option value="food">Food & Dining</option>
+                                <option value="transport">Transportation</option>
+                                <option value="entertainment">Entertainment</option>
+                                <option value="education">Education</option>
+                                <option value="housing">Housing</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="date">Date</label>
+                            <input type="date" id="date" class="form-control">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Transaction</button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>About EduFinance</h3>
+                    <p>An intelligent personal finance manager designed specifically for students to track expenses, optimize budgets, and achieve financial goals.</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Features</h3>
+                    <p>Expense Tracking</p>
+                    <p>Budget Optimization</p>
+                    <p>Goal Setting</p>
+                    <p>Predictive Analytics</p>
+                </div>
+                <div class="footer-section">
+                    <h3>Contact Us</h3>
+                    <p><i class="fas fa-envelope"></i> support@edufinance.com</p>
+                    <p><i class="fas fa-phone"></i> +91 98765 43210</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2023 EduFinance. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <div class="notification-content">
+            <h4>Transaction Added</h4>
+            <p>Your transaction has been successfully recorded.</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize charts
+        document.addEventListener('DOMContentLoaded', function() {
+            const ctx = document.getElementById('spendingChart').getContext('2d');
+            const spendingChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Food & Dining', 'Transportation', 'Entertainment', 'Education', 'Housing', 'Other'],
+                    datasets: [{
+                        data: [35, 20, 15, 18, 8, 4],
+                        backgroundColor: [
+                            '#4361ee',
+                            '#f94144',
+                            '#f9c74f',
+                            '#4cc9f0',
+                            '#7209b7',
+                            '#6c757d'
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 15
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                font: {
+                                    size: 13
+                                },
+                                padding: 20
+                            }
+                        }
+                    },
+                    cutout: '65%',
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true
+                    }
+                }
+            });
+
+            // Form submission
+            document.getElementById('transaction-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Show notification
+                const notification = document.getElementById('notification');
+                notification.classList.add('show');
+                
+                // Hide notification after 3 seconds
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+                
+                this.reset();
+            });
+
+            // Add hover effects to cards
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    card.style.transform = 'translateY(-5px)';
+                    card.style.boxShadow = '0 12px 30px rgba(0, 0, 0, 0.15)';
+                });
+                
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'translateY(0)';
+                    card.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.08)';
+                });
+            });
+
+            // Animate stats cards on scroll
+            const animatedItems = document.querySelectorAll('.animated');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = 1;
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            animatedItems.forEach(item => {
+                item.style.opacity = 0;
+                item.style.transform = 'translateY(20px)';
+                item.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+                observer.observe(item);
+            });
+        });
+    </script>
+</body>
+</html>
